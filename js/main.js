@@ -37,8 +37,9 @@ function syncFavBtn(){
 function loadState(st){
   if(!st || !CATS[st.cat]) return;
   Object.assign(S, {cat:st.cat, idea:st.idea||"", sel:{...(st.sel||{})}, extra:st.extra||"", keepFace:st.keepFace!==false, lang:st.lang==="en"?"en":"th", variant:st.variant||0, file:null});
+  S.openTip = null; S.tipDone[S.cat] = [];
   if(S.photoUrl){ URL.revokeObjectURL(S.photoUrl); S.photoUrl=null; }
-  $("thumb").hidden = true; $("dropText").textContent = "แนบรูปต้นฉบับ (ถ้ามี)";
+  clearFiles();
   $("idea").value = S.idea; $("extra").value = S.extra;
   $("lang-th").setAttribute("aria-pressed", S.lang==="th"); $("lang-en").setAttribute("aria-pressed", S.lang==="en");
   renderCats(); renderStep2(); renderOpts(); update();

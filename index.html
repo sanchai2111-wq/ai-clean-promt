@@ -56,12 +56,12 @@
           <div class="step-h"><span class="step-n">2</span><h3 id="s2">บอกไอเดียของคุณ</h3><span class="hint" id="catName"></span></div>
           <textarea id="idea" placeholder="เช่น นำใบหน้าคนในรูปนี้เปลี่ยนเป็นใส่ชุดไทย" aria-label="ไอเดียของคุณ"></textarea>
           <div class="examples" id="examples"></div>
-          <div class="drop" id="drop" hidden>
-            <img id="thumb" alt="" hidden>
-            <span id="dropText">แนบรูปต้นฉบับ (ถ้ามี)</span>
-            <label for="file">เลือกรูป</label>
-            <input type="file" id="file" accept="image/*">
+          <div class="drop" id="drop">
+            <div class="drop-txt"><b>แนบไฟล์ประกอบ (ถ้ามี)</b><span id="dropHint">รูป เสียง Word PDF PowerPoint Excel หรือไฟล์ข้อความ ลากมาวางหรือกดเลือกไฟล์</span></div>
+            <label for="file" class="btn ghost sm">เลือกไฟล์</label>
+            <input type="file" id="file" multiple accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.odt,.rtf,.ppt,.pptx,.odp,.xls,.xlsx,.ods,.csv,.tsv,.txt,.md,.json">
           </div>
+          <ul class="flist" id="fileList" hidden></ul>
         </section>
 
         <section class="step" aria-labelledby="s3">
@@ -155,8 +155,8 @@
     <p>AI CLEAN เป็นผู้ช่วยเขียนพรอมต์ภาษาไทย ช่วยเปลี่ยนไอเดียสั้น ๆ ให้เป็นพรอมต์ที่ครบถ้วน นำไปใช้กับ AI ได้ทันที ครอบคลุมงานเอกสาร งานภาพ ธุรกิจ เพลง คลิป สคริปต์ การเรียนการสอน คู่มือ และกิจวัตรประจำวัน</p>
     <dl class="facts">
       <dt>ผู้พัฒนา</dt><dd>นายสันชัย สังข์ทอง</dd>
-      <dt>เวอร์ชัน</dt><dd id="ver">1.0.0</dd>
-      <dt>ความเป็นส่วนตัว</dt><dd>ข้อมูลทั้งหมด รวมถึงรูปที่แนบ ประวัติ และรายการโปรด เก็บอยู่ในเครื่องของคุณเท่านั้น ไม่มีการส่งขึ้นเซิร์ฟเวอร์</dd>
+      <dt>เวอร์ชัน</dt><dd id="ver">1.2.0</dd>
+      <dt>ความเป็นส่วนตัว</dt><dd>ข้อมูลทั้งหมด รวมถึงไฟล์ที่แนบ ประวัติ และรายการโปรด อยู่ในเครื่องของคุณเท่านั้น ไม่มีการส่งขึ้นเซิร์ฟเวอร์ ไฟล์ Word PowerPoint Excel ถูกอ่านในเบราว์เซอร์ของคุณเอง</dd>
       <dt>ใช้งานได้บน</dt><dd>คอมพิวเตอร์ แท็บเล็ต และสมาร์ทโฟน ติดตั้งเป็นแอพและใช้งานออฟไลน์ได้</dd>
     </dl>
   </section>
@@ -174,6 +174,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="js/files.js"></script>
 <script src="js/preview.js"></script>
 <script src="js/main.js"></script>
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>

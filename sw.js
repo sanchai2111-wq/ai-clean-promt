@@ -1,9 +1,9 @@
 // AI CLEAN service worker: เก็บไฟล์แอพไว้ในเครื่องเพื่อใช้งานออฟไลน์
 // เมื่อแก้ไขไฟล์ใด ๆ ให้เพิ่มเลขเวอร์ชันด้านล่าง เพื่อให้ผู้ใช้ได้ไฟล์ใหม่
-const VERSION = "aiclean-v1.0.0";
+const VERSION = "aiclean-v1.2.0";
 const APP_SHELL = [
   "./", "./index.html", "./css/style.css",
-  "./js/data.js", "./js/app.js", "./js/preview.js", "./js/main.js",
+  "./js/data.js", "./js/app.js", "./js/files.js", "./js/preview.js", "./js/main.js", "./js/vendor/jszip.min.js",
   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"
 ];
 

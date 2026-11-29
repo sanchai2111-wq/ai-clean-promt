@@ -12,7 +12,6 @@ function renderStep2(){
   const c = CATS[S.cat];
   $("catName").textContent = c.name;
   $("examples").innerHTML = `<span class="label" style="margin-right:4px">ลองตัวอย่าง:</span>` + c.ex.map(e=>`<button type="button" class="ex" data-ex="${e.replace(/"/g,'&quot;')}">${e}</button>`).join("");
-  $("drop").hidden = !c.upload;
 }
 function renderOpts(){
   const c = CATS[S.cat];
@@ -76,6 +75,14 @@ function build(){
       out = parts.join("\n\n");
     }
   }
+  // แทรกรายการไฟล์แนบต่อจากส่วนงาน และใส่เนื้อหาไฟล์ไว้ท้ายพรอมต์
+  const fb = filesBlock(L);
+  if(fb.head){
+    const parts = out.split("\n\n");
+    parts.splice(c.kind==="image" ? 1 : 2, 0, fb.head);
+    out = parts.join("\n\n");
+  }
+  if(fb.body) out += "\n\n" + fb.body;
   return out;
 }
 
@@ -102,13 +109,7 @@ function update(){
   if(c.upload){ total++; if(S.file) have++; }
   const pct = Math.round(have/total*100);
   $("bar").style.width = pct+"%"; $("score").textContent = pct+"%";
-  const tips = [];
-  if(S.idea.trim().length<8) tips.push("เล่าไอเดียให้ยาวขึ้นอีกนิด จะได้พรอมต์ที่ตรงใจกว่า");
-  if(!S.extra.trim()) c.tips.forEach(t=>tips.push(t));
-  c.opts.forEach(k=>{ if(S.sel[k]==null) tips.push(`เลือก${OPT[k].label}`); });
-  if(c.upload && !S.file) tips.push("แนบรูปต้นฉบับไปพร้อมพรอมต์ในเครื่องมือ AI ด้วย");
-  if(c.kind==="image" && S.lang==="th") tips.push("AI สร้างภาพส่วนใหญ่เข้าใจภาษาอังกฤษดีกว่า ลองกดแท็บ English");
-  $("tips").innerHTML = tips.slice(0,4).map(t=>`<li>${t}</li>`).join("") || "<li>ข้อมูลครบแล้ว พร้อมคัดลอกไปใช้</li>";
+  renderTips(c, pct);
 }
 
 function setLang(l){ S.lang=l; $("lang-th").setAttribute("aria-pressed",l==="th"); $("lang-en").setAttribute("aria-pressed",l==="en"); update(); }
@@ -116,7 +117,7 @@ function setLang(l){ S.lang=l; $("lang-th").setAttribute("aria-pressed",l==="th"
 // ---------- events ----------
 $("cats").addEventListener("click",e=>{
   const b=e.target.closest("[data-cat]"); if(!b) return;
-  S.cat=b.dataset.cat; S.sel={}; S.idea=CATS[S.cat].ex[0]; S.extra=""; S.variant=0;
+  S.cat=b.dataset.cat; S.sel={}; S.openTip=null; S.tipDone[S.cat]=[]; S.idea=CATS[S.cat].ex[0]; S.extra=""; S.variant=0;
   $("idea").value=S.idea; $("extra").value="";
   renderCats(); renderStep2(); renderOpts(); update();
 });
@@ -129,17 +130,10 @@ $("opts").addEventListener("click",e=>{
 });
 $("opts").addEventListener("change",e=>{ if(e.target.id==="keepFace"){ S.keepFace=e.target.checked; update(); }});
 $("idea").addEventListener("input",e=>{ S.idea=e.target.value; update(); });
-$("extra").addEventListener("input",e=>{ S.extra=e.target.value; update(); });
+$("extra").addEventListener("input",e=>{ S.extra=e.target.value; if(!S.extra.trim()) S.tipDone[S.cat]=[]; update(); });
 $("lang-th").addEventListener("click",()=>setLang("th"));
 $("lang-en").addEventListener("click",()=>setLang("en"));
 $("regen").addEventListener("click",()=>{ S.variant++; update(); flash("สลับรูปแบบแล้ว"); });
-$("file").addEventListener("change",e=>{
-  const f=e.target.files[0]; if(!f) return; S.file=f.name;
-  if(S.photoUrl) URL.revokeObjectURL(S.photoUrl); S.photoUrl=URL.createObjectURL(f);
-  $("dropText").textContent = f.name;
-  const r=new FileReader(); r.onload=()=>{ $("thumb").src=r.result; $("thumb").hidden=false; }; r.readAsDataURL(f);
-  update();
-});
 function flash(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(flash._t); flash._t=setTimeout(()=>t.classList.remove("show"),1800); }
 $("copy").addEventListener("click",()=>{
   const raw=$("prompt").dataset.raw;
@@ -150,3 +144,83 @@ $("copy").addEventListener("click",()=>{
   addHistory();
 });
 
+
+
+// ---------- คำแนะนำแบบแตะเพื่อเติม ----------
+// แต่ละคำแนะนำมีการกระทำ: idea = ไปที่ช่องไอเดีย, ask = เปิดช่องเติมข้อมูล, opt = เลือกตัวเลือกในที่เดียว, file = แนบรูป, lang = สลับภาษา
+S.tipDone = {};   // คำแนะนำที่เติมแล้ว แยกตามหมวด
+S.openTip = null; // คำแนะนำที่กำลังเปิดอยู่
+function tipTopic(t){ return t.split(/\s+เช่น\s+/)[0].replace(/^(ระบุ|บอก|แนบ|วาง|พิมพ์)\s*/,"").trim(); }
+function tipChoices(t){ const m=t.split(/\s+เช่น\s+/)[1]; return m ? m.split(/\s+/).filter(Boolean) : []; }
+function buildTips(c){
+  const tips = [];
+  if(S.idea.trim().length<8) tips.push({id:"idea", act:"idea", text:"เล่าไอเดียให้ยาวขึ้นอีกนิด จะได้พรอมต์ที่ตรงใจกว่า", need:true});
+  const done = S.tipDone[S.cat] || [];
+  c.tips.forEach((t,i)=>{ if(!done.includes(i)) tips.push({id:"t"+i, act:"ask", i, text:t, need:!S.extra.trim()}); });
+  c.opts.forEach(k=>{ if(S.sel[k]==null) tips.push({id:"o-"+k, act:"opt", k, text:"เลือก"+OPT[k].label, need:true}); });
+  if(c.upload && !S.file) tips.push({id:"file", act:"file", text:"แนบรูปต้นฉบับ (แตะเพื่อเลือกรูป)", need:true});
+  if(c.kind==="image" && S.lang==="th") tips.push({id:"lang", act:"lang", text:"AI สร้างภาพเข้าใจภาษาอังกฤษดีกว่า แตะเพื่อสลับเป็น English", need:false});
+  return tips;
+}
+function renderTips(c, pct){
+  const tips = buildTips(c);
+  const missingOpts = c.opts.filter(k=>S.sel[k]==null);
+  let h = "";
+  if(!tips.length) h = `<li class="tip-ok">ข้อมูลครบ 100% แล้ว พร้อมคัดลอกไปใช้</li>`;
+  else {
+    if(pct>=100) h += `<li class="tip-head">ครบ 100% แล้ว เพิ่มได้อีก (ไม่บังคับ)</li>`;
+    h += tips.map(t=>{
+      const open = S.openTip===t.id;
+      let body = "";
+      if(open && t.act==="ask"){
+        body = `<div class="tip-form"><div class="chips">${tipChoices(t.text).map(ch=>`<button type="button" class="chip sm" data-tip-pick="${esc(ch)}">${esc(ch)}</button>`).join("")}</div>
+          <div class="tip-row"><input type="text" id="tipInput" aria-label="${esc(tipTopic(t.text))}" placeholder="พิมพ์${esc(tipTopic(t.text))}"><button type="button" class="btn sm" data-tip-add>เพิ่ม</button></div></div>`;
+      }
+      if(open && t.act==="opt"){
+        body = `<div class="tip-form"><div class="chips">${OPT[t.k].items.map((it,i)=>`<button type="button" class="chip sm" data-tip-opt="${t.k}" data-i="${i}">${esc(it[0])}</button>`).join("")}</div></div>`;
+      }
+      return `<li class="tip${t.need?"":" soft"}${open?" open":""}"><button type="button" class="tip-btn" data-tip="${t.id}" aria-expanded="${open}">${esc(t.text)}</button>${body}</li>`;
+    }).join("");
+    if(missingOpts.length>1) h += `<li class="tip-all"><button type="button" class="btn ghost sm" data-tip-all>เลือกค่าแนะนำให้ทุกข้อที่ยังว่าง</button></li>`;
+  }
+  $("tips").innerHTML = h;
+  const inp = $("tipInput");
+  if(inp){ inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); addTipValue(inp.value); } }); }
+}
+function addTipValue(v){
+  v = (v||"").trim(); if(!v) { const i=$("tipInput"); if(i) i.focus(); return; }
+  const c = CATS[S.cat], id = S.openTip, i = +id.slice(1);
+  const line = `${tipTopic(c.tips[i])}: ${v}`;
+  S.extra = S.extra.trim() ? S.extra.trim()+", "+line : line;
+  $("extra").value = S.extra;
+  (S.tipDone[S.cat] = S.tipDone[S.cat] || []).push(i);
+  S.openTip = null;
+  update(); flash("เพิ่มลงในพรอมต์แล้ว");
+}
+function selectOpt(k, i){
+  S.sel[k] = i;
+  document.querySelectorAll(`#opts [data-opt="${k}"]`).forEach(x=>x.setAttribute("aria-pressed", +x.dataset.i===i));
+}
+$("tips").addEventListener("click", e=>{
+  const c = CATS[S.cat];
+  const t = e.target.closest("[data-tip]");
+  if(t){
+    const tip = buildTips(c).find(x=>x.id===t.dataset.tip); if(!tip) return;
+    if(tip.act==="idea"){ $("idea").focus(); $("idea").scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    if(tip.act==="file"){ $("file").click(); return; }
+    if(tip.act==="lang"){ setLang("en"); return; }
+    S.openTip = S.openTip===tip.id ? null : tip.id;
+    update();
+    const inp=$("tipInput"); if(inp) inp.focus({preventScroll:true});
+    return;
+  }
+  const pick = e.target.closest("[data-tip-pick]");
+  if(pick){ addTipValue(pick.dataset.tipPick); return; }
+  if(e.target.closest("[data-tip-add]")){ addTipValue(($("tipInput")||{}).value); return; }
+  const o = e.target.closest("[data-tip-opt]");
+  if(o){ selectOpt(o.dataset.tipOpt, +o.dataset.i); S.openTip=null; update(); flash(`เลือก ${OPT[o.dataset.tipOpt].items[+o.dataset.i][0]} แล้ว`); return; }
+  if(e.target.closest("[data-tip-all]")){
+    c.opts.forEach(k=>{ if(S.sel[k]==null) selectOpt(k, 0); });
+    S.openTip=null; update(); flash("เลือกค่าแนะนำแล้ว เปลี่ยนได้ที่ขั้นที่ 3");
+  }
+});
