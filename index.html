@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI CLEAN Prompt</title>
+<meta name="description" content="ผู้ช่วยเขียนพรอมต์ภาษาไทย 19 หมวดงาน บอกไอเดียสั้น ๆ แล้วได้พรอมต์ที่พร้อมใช้กับ ChatGPT, Gemini, Claude และ AI สร้างภาพ">
+<meta name="author" content="นายสันชัย สังข์ทอง">
+<meta name="theme-color" content="#1D6B61" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1618" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI CLEAN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#write" aria-label="AI CLEAN หน้าแรก">
+      <img class="mark" src="icons/icon.svg" alt="" width="40" height="40">
+      <div><h1>AI CLEAN</h1><p>ผู้ช่วยเขียนพรอมต์ภาษาไทย</p></div>
+    </a>
+    <div class="top-actions">
+      <button type="button" class="btn ghost sm" id="install" hidden>ติดตั้งแอพ</button>
+      <button type="button" class="btn link sm" id="theme">ธีม: ตามเครื่อง</button>
+    </div>
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="#write" data-nav="write">เขียนพรอมต์</a>
+      <a href="#history" data-nav="history">ประวัติ <span class="cnt" id="cnt-history"></span></a>
+      <a href="#favs" data-nav="favs">รายการโปรด <span class="cnt" id="cnt-favs"></span></a>
+      <a href="#help" data-nav="help">วิธีใช้</a>
+      <a href="#about" data-nav="about">เกี่ยวกับ</a>
+    </nav>
+  </header>
+
+  <!-- ===== เขียนพรอมต์ ===== -->
+  <main id="view-write">
+    <section class="hero">
+      <h2>บอกไอเดียสั้น ๆ แล้วรับ<em>พรอมต์ที่พร้อมใช้</em>ทันที</h2>
+      <p>เลือกประเภทงาน พิมพ์สิ่งที่อยากได้ด้วยภาษาของคุณเอง ปรับรายละเอียดนิดหน่อย ดูภาพจำลอง แล้วคัดลอกพรอมต์ไปใช้กับ ChatGPT, Gemini, Claude หรือ AI สร้างภาพได้เลย</p>
+    </section>
+
+    <div class="grid">
+      <div class="steps">
+        <section class="step" aria-labelledby="s1">
+          <div class="step-h"><span class="step-n">1</span><h3 id="s1">เลือกประเภทงาน</h3><span class="hint">19 หมวด</span></div>
+          <div id="cats"></div>
+        </section>
+
+        <section class="step" aria-labelledby="s2">
+          <div class="step-h"><span class="step-n">2</span><h3 id="s2">บอกไอเดียของคุณ</h3><span class="hint" id="catName"></span></div>
+          <textarea id="idea" placeholder="เช่น นำใบหน้าคนในรูปนี้เปลี่ยนเป็นใส่ชุดไทย" aria-label="ไอเดียของคุณ"></textarea>
+          <div class="examples" id="examples"></div>
+          <div class="drop" id="drop" hidden>
+            <img id="thumb" alt="" hidden>
+            <span id="dropText">แนบรูปต้นฉบับ (ถ้ามี)</span>
+            <label for="file">เลือกรูป</label>
+            <input type="file" id="file" accept="image/*">
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="s3">
+          <div class="step-h"><span class="step-n">3</span><h3 id="s3">ปรับรายละเอียด</h3><span class="hint">ไม่บังคับ</span></div>
+          <div class="opts" id="opts"></div>
+          <div class="opt">
+            <label class="label" for="extra">รายละเอียดเพิ่มเติม</label>
+            <input id="extra" type="text" placeholder="เช่น ชุดไทยจักรีสีทอง ฉากหลังวัดอรุณ">
+          </div>
+          <div><button type="button" class="btn link sm" id="reset">เริ่มใหม่ในหมวดนี้</button></div>
+        </section>
+      </div>
+
+      <div class="side">
+        <section class="preview" aria-labelledby="ph">
+          <div class="pv-top"><h3 id="ph">ภาพจำลองผลลัพธ์</h3><span class="pv-mode">จำลองจากตัวเลือก</span></div>
+          <div class="pv-body" id="pvBody"></div>
+          <div class="pv-foot"><span class="pv-note" id="pvNote"></span></div>
+        </section>
+
+        <aside class="result" id="resultCard" aria-labelledby="rh">
+          <div class="res-top">
+            <h3 id="rh">พรอมต์ของคุณ</h3>
+            <span class="badge" id="typeBadge"></span>
+            <div class="lang" role="group" aria-label="ภาษาของพรอมต์">
+              <button type="button" id="lang-th" aria-pressed="true">ไทย</button>
+              <button type="button" id="lang-en" aria-pressed="false">English</button>
+            </div>
+          </div>
+          <pre class="prompt" id="prompt" tabindex="0" aria-live="polite"></pre>
+          <div class="res-actions">
+            <button class="btn" type="button" id="copy">คัดลอกพรอมต์</button>
+            <button class="btn ghost" type="button" id="fav" aria-pressed="false">☆ บันทึก</button>
+            <button class="btn ghost" type="button" id="regen">สลับรูปแบบ</button>
+            <button class="btn ghost" type="button" id="share" hidden>แชร์</button>
+            <span class="toast" id="toast" role="status"></span>
+          </div>
+          <div class="open-in">
+            <span class="label">เปิดใช้ทันทีใน</span>
+            <button type="button" class="chip sm" id="openChatGPT">ChatGPT</button>
+            <button type="button" class="chip sm" id="openClaude">Claude</button>
+            <button type="button" class="chip sm" id="openGemini">Gemini</button>
+          </div>
+          <div class="meta">
+            <div class="meter"><span>ความครบถ้วน</span><div class="bar"><i id="bar"></i></div><b id="score">0%</b></div>
+            <ul class="tips" id="tips"></ul>
+            <div class="tools" id="tools"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== ประวัติ ===== -->
+  <section id="view-history" class="page-view" hidden>
+    <div class="pv-head"><h2>ประวัติพรอมต์</h2><button type="button" class="btn link sm" id="clearHistory" hidden>ล้างประวัติทั้งหมด</button></div>
+    <p class="sub">พรอมต์ที่คุณคัดลอกหรือเปิดใน AI จะถูกเก็บไว้ 50 รายการล่าสุด เก็บในเครื่องนี้เท่านั้น</p>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- ===== รายการโปรด ===== -->
+  <section id="view-favs" class="page-view" hidden>
+    <div class="pv-head"><h2>รายการโปรด</h2></div>
+    <p class="sub">พรอมต์ที่กด ☆ บันทึก ไว้ ใช้เป็นแม่แบบของงานที่ทำบ่อยได้</p>
+    <div id="favList"></div>
+  </section>
+
+  <!-- ===== วิธีใช้ ===== -->
+  <section id="view-help" class="page-view prose" hidden>
+    <h2>วิธีใช้งาน</h2>
+    <ol class="howto">
+      <li><b>เลือกประเภทงาน</b> จาก 19 หมวด เช่น งานเอกสาร เปลี่ยนรูป ลบสิ่งของในรูป ทำเพลง ทำคลิป หรือใบงาน</li>
+      <li><b>พิมพ์ไอเดีย</b> ด้วยภาษาไทยธรรมดา หรือกดตัวอย่างใต้ช่องพิมพ์ ถ้าเป็นงานแต่งรูปให้แนบรูปเพื่อดูภาพจำลอง</li>
+      <li><b>ปรับรายละเอียด</b> เช่น สไตล์ภาพ สัดส่วน น้ำเสียง ความยาว แล้วพิมพ์รายละเอียดเพิ่มเติมที่อยากได้</li>
+      <li><b>ดูภาพจำลองผลลัพธ์</b> เพื่อเช็กสัดส่วน สไตล์ และโครงหัวข้อ ถ้ายังไม่ถูกใจให้ปรับตัวเลือกต่อ</li>
+      <li><b>คัดลอกพรอมต์</b> หรือกดเปิดใน ChatGPT, Claude, Gemini ได้ทันที งานภาพแนะนำให้ใช้แท็บ English</li>
+    </ol>
+    <h3>เคล็ดลับให้ได้ผลตรงใจ</h3>
+    <ul>
+      <li>บอกสิ่งที่ต้องการให้ชัด เช่น "ชุดไทยจักรีสีทอง" ดีกว่า "ชุดไทย"</li>
+      <li>ดูแถบความครบถ้วน และทำตามคำแนะนำสีทองด้านล่างพรอมต์</li>
+      <li>งานแก้รูป อย่าลืมแนบรูปต้นฉบับในเครื่องมือ AI ที่ใช้ด้วย</li>
+      <li>กด "สลับรูปแบบ" เพื่อได้พรอมต์อีกสำนวนหนึ่ง</li>
+      <li>ติดตั้งเป็นแอพบนมือถือได้ ดูขั้นตอนในคู่มือการใช้งาน</li>
+    </ul>
+  </section>
+
+  <!-- ===== เกี่ยวกับ ===== -->
+  <section id="view-about" class="page-view prose" hidden>
+    <h2>เกี่ยวกับ AI CLEAN</h2>
+    <p>AI CLEAN เป็นผู้ช่วยเขียนพรอมต์ภาษาไทย ช่วยเปลี่ยนไอเดียสั้น ๆ ให้เป็นพรอมต์ที่ครบถ้วน นำไปใช้กับ AI ได้ทันที ครอบคลุมงานเอกสาร งานภาพ ธุรกิจ เพลง คลิป สคริปต์ การเรียนการสอน คู่มือ และกิจวัตรประจำวัน</p>
+    <dl class="facts">
+      <dt>ผู้พัฒนา</dt><dd>นายสันชัย สังข์ทอง</dd>
+      <dt>เวอร์ชัน</dt><dd id="ver">1.0.0</dd>
+      <dt>ความเป็นส่วนตัว</dt><dd>ข้อมูลทั้งหมด รวมถึงรูปที่แนบ ประวัติ และรายการโปรด เก็บอยู่ในเครื่องของคุณเท่านั้น ไม่มีการส่งขึ้นเซิร์ฟเวอร์</dd>
+      <dt>ใช้งานได้บน</dt><dd>คอมพิวเตอร์ แท็บเล็ต และสมาร์ทโฟน ติดตั้งเป็นแอพและใช้งานออฟไลน์ได้</dd>
+    </dl>
+  </section>
+
+  <footer class="foot">
+    <p>© <span id="year">2026</span> AI CLEAN · พัฒนาโดย <b>นายสันชัย สังข์ทอง</b></p>
+    <p>ภาพจำลองผลลัพธ์เป็นภาพประกอบโดยประมาณ ภาพหรือข้อความจริงจะได้จากเครื่องมือ AI ที่คุณนำพรอมต์ไปใช้</p>
+  </footer>
+</div>
+
+<div class="mbar" id="mbar">
+  <button type="button" class="btn ghost" id="mView">ดูพรอมต์</button>
+  <button type="button" class="btn" id="mCopy">คัดลอกพรอมต์</button>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/main.js"></script>
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

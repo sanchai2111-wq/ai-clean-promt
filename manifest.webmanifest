@@ -1,0 +1,19 @@
+{
+  "name": "AI CLEAN ผู้ช่วยเขียนพรอมต์",
+  "short_name": "AI CLEAN",
+  "description": "ผู้ช่วยเขียนพรอมต์ภาษาไทย 19 หมวดงาน พัฒนาโดย นายสันชัย สังข์ทอง",
+  "lang": "th",
+  "start_url": "./#write",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F4F1",
+  "theme_color": "#1D6B61",
+  "categories": ["productivity", "utilities", "education"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
