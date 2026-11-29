@@ -89,13 +89,14 @@ $("clearHistory").addEventListener("click", ()=>{
 
 // ---------- open in AI tools ----------
 $("fav").addEventListener("click", toggleFav);
-$("openChatGPT").addEventListener("click", ()=>{ addHistory(); window.open("https://chatgpt.com/?q="+encodeURIComponent($("prompt").dataset.raw), "_blank", "noopener"); });
-$("openClaude").addEventListener("click", ()=>{ addHistory(); window.open("https://claude.ai/new?q="+encodeURIComponent($("prompt").dataset.raw), "_blank", "noopener"); });
-$("openGemini").addEventListener("click", ()=>{
-  const raw = $("prompt").dataset.raw; addHistory();
-  const go = ()=>window.open("https://gemini.google.com/app", "_blank", "noopener");
-  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).then(()=>{ flash("คัดลอกแล้ว วางใน Gemini ได้เลย"); go(); }, go); else go();
-});
+// ---------- เมนูประเภทงานบนมือถือ (เลื่อนออกมาจากด้านซ้าย) ----------
+function openCats(){ document.body.classList.add("cats-open"); $("scrim").hidden=false; setTimeout(()=>{ const cur=document.querySelector('.cat-item[aria-current="true"]'); (cur||$("catSearch")).focus({preventScroll:false}); },50); }
+function closeCats(){ if(!document.body.classList.contains("cats-open")) return; document.body.classList.remove("cats-open"); $("scrim").hidden=true; }
+$("openCats").addEventListener("click", openCats);
+$("closeCats").addEventListener("click", closeCats);
+$("scrim").addEventListener("click", closeCats);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeCats(); });
+$("catSearch").addEventListener("input", renderCats);
 if(navigator.share){
   $("share").hidden = false;
   $("share").addEventListener("click", ()=>{ navigator.share({title:"พรอมต์จาก AI CLEAN", text:$("prompt").dataset.raw}).catch(()=>{}); });

@@ -108,7 +108,6 @@ const GROUPS = [
 ];
 const CATS = Object.fromEntries(GROUPS.flatMap(g=>g.cats).map(c=>[c.id,c]));
 const KIND_LABEL = {image:"พรอมต์สร้างภาพ",text:"พรอมต์ข้อความ",music:"พรอมต์เพลง",video:"พรอมต์วิดีโอ / บท"};
-const TOOLS = {image:"Midjourney, Gemini (Nano Banana), ChatGPT สร้างภาพ, Leonardo AI",text:"ChatGPT, Gemini, Claude",music:"Suno, Udio (เนื้อร้องใช้กับ ChatGPT ได้)",video:"ChatGPT, Gemini, Claude สำหรับบท และ Sora, Veo, Kling สำหรับสร้างวิดีโอ"};
 
 // English renderings for the sample ideas, so the demo looks complete
 const EN_IDEA = {

@@ -5,12 +5,23 @@ const S = Object.assign({}, DEFAULT_STATE, {sel:{...DEFAULT_STATE.sel}});
 const $ = id=>document.getElementById(id);
 
 function renderCats(){
-  $("cats").innerHTML = GROUPS.map(g=>`<div class="cat-group"><span class="label">${g.name}</span><div class="chips">${
-    g.cats.map(c=>`<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id===S.cat}">${c.name}</button>`).join("")}</div></div>`).join("");
+  const q = (($("catSearch")||{}).value||"").trim().toLowerCase();
+  const html = GROUPS.map(g=>{
+    const items = g.cats.filter(c=>!q || (c.name+" "+(CAT_DESC[c.id]||"")+" "+g.name).toLowerCase().includes(q));
+    if(!items.length) return "";
+    return `<div class="cat-group"><span class="label">${g.name}</span><ul>${
+      items.map(c=>`<li><button type="button" class="cat-item" data-cat="${c.id}" aria-current="${c.id===S.cat}"><span>${c.name}</span><small>${KIND_LABEL[c.kind].replace("พรอมต์","")}</small></button></li>`).join("")}</ul></div>`;
+  }).join("");
+  $("cats").innerHTML = html || `<p class="sb-empty">ไม่พบประเภทงานที่ค้นหา</p>`;
 }
 function renderStep2(){
   const c = CATS[S.cat];
+  const g = GROUPS.find(g=>g.cats.includes(c));
+  $("catGroup").textContent = g ? g.name : "";
+  $("catTitle").textContent = c.name;
+  $("catDesc").textContent = CAT_DESC[c.id] || "";
   $("catName").textContent = c.name;
+  $("idea").placeholder = "เช่น " + c.ex[0];
   $("examples").innerHTML = `<span class="label" style="margin-right:4px">ลองตัวอย่าง:</span>` + c.ex.map(e=>`<button type="button" class="ex" data-ex="${e.replace(/"/g,'&quot;')}">${e}</button>`).join("");
 }
 function renderOpts(){
@@ -100,7 +111,7 @@ function update(){
   saveDraft();
   syncFavBtn();
   $("typeBadge").textContent = KIND_LABEL[c.kind];
-  $("tools").innerHTML = `<strong>นำไปใช้กับ:</strong> ${TOOLS[c.kind]}`;
+  renderTools();
   // completeness
   let have = 0, total = 2 + c.opts.length;
   if(S.idea.trim().length>=8) have++;
@@ -120,6 +131,9 @@ $("cats").addEventListener("click",e=>{
   S.cat=b.dataset.cat; S.sel={}; S.openTip=null; S.tipDone[S.cat]=[]; S.idea=CATS[S.cat].ex[0]; S.extra=""; S.variant=0;
   $("idea").value=S.idea; $("extra").value="";
   renderCats(); renderStep2(); renderOpts(); update();
+  closeCats();
+  const top = document.querySelector(".work").getBoundingClientRect().top + window.scrollY - 12;
+  if(window.scrollY > top) window.scrollTo({top, behavior:"smooth"});
 });
 $("examples").addEventListener("click",e=>{ const b=e.target.closest("[data-ex]"); if(!b) return; S.idea=b.dataset.ex; $("idea").value=S.idea; update(); });
 $("opts").addEventListener("click",e=>{
