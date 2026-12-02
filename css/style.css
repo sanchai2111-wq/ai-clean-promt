@@ -308,3 +308,28 @@ a{color:var(--accent)}
 }
 @media (max-width:520px){.ai-grid{grid-template-columns:1fr 1fr}.ai-card{padding:10px 12px}.ai-use{display:none}}
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+/* v1.4.0: เลือก AI ก่อน แล้วแยกพรอมต์ตามช่องของ AI */
+.ai-lead{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
+button.ai-card{font:inherit;text-align:left;cursor:pointer;width:100%}
+.ai-card[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
+.ai-sel{font-size:11px;font-weight:600;color:var(--accent)}
+.ai-fmt{font-family:var(--f-mono);font-size:11px}
+.ai-all{display:flex;flex-direction:column;gap:14px}
+.ai-group{display:flex;flex-direction:column;gap:8px}
+.ai-note{margin:0;border-left:3px solid var(--gold);padding:6px 10px;font-size:13px;background:var(--surface-2);border-radius:0 8px 8px 0}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.fmt-note{margin:0;padding:10px 18px;font-size:13px;background:var(--gold-soft);border-bottom:1px solid var(--line);line-height:1.6}
+.fields{display:flex;flex-direction:column;background:var(--surface-2)}
+.fld{display:flex;flex-direction:column;border-bottom:1px solid var(--line)}
+.fld:last-child{border-bottom:none}
+.fld-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px 0}
+.fld-n{font-family:var(--f-mono);font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.fld-label{font-size:14px;font-weight:600;font-family:var(--f-mono)}
+.fld-sub{font-size:12.5px;color:var(--muted);flex:1 1 200px;min-width:0}
+.fld-copy{margin-left:auto;flex:none}
+.fld-text{margin:0;padding:10px 18px 14px;font-family:var(--f-mono);font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+.fld.main:only-child .fld-text{min-height:220px}
+.fld-text.short{padding-top:6px;font-weight:600;color:var(--accent)}
+.fld-text .hl{color:var(--accent);font-weight:500}
+@media (max-width:520px){.fld-h{padding:10px 14px 0}.fld-text{padding:8px 14px 12px}.fld-sub{flex-basis:100%;order:3}}

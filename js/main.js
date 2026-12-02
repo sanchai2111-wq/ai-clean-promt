@@ -6,7 +6,7 @@ const STORE = {
 const HISTORY_MAX = 50;
 
 function snapshot(){
-  return {cat:S.cat, idea:S.idea, sel:{...S.sel}, extra:S.extra, keepFace:S.keepFace, lang:S.lang, variant:S.variant};
+  return {cat:S.cat, idea:S.idea, sel:{...S.sel}, extra:S.extra, keepFace:S.keepFace, lang:S.lang, variant:S.variant, ai:currentTool().id};
 }
 let draftTimer;
 function saveDraft(){ clearTimeout(draftTimer); draftTimer = setTimeout(()=>STORE.set("draft", snapshot()), 300); }
@@ -38,6 +38,7 @@ function loadState(st){
   if(!st || !CATS[st.cat]) return;
   Object.assign(S, {cat:st.cat, idea:st.idea||"", sel:{...(st.sel||{})}, extra:st.extra||"", keepFace:st.keepFace!==false, lang:st.lang==="en"?"en":"th", variant:st.variant||0, file:null});
   S.openTip = null; S.tipDone[S.cat] = [];
+  if(st.ai && AI_TOOLS[st.ai]) pickTool(st.ai);
   if(S.photoUrl){ URL.revokeObjectURL(S.photoUrl); S.photoUrl=null; }
   clearFiles();
   $("idea").value = S.idea; $("extra").value = S.extra;
@@ -102,7 +103,7 @@ if(navigator.share){
   $("share").addEventListener("click", ()=>{ navigator.share({title:"พรอมต์จาก AI CLEAN", text:$("prompt").dataset.raw}).catch(()=>{}); });
 }
 $("reset").addEventListener("click", ()=>{
-  loadState({cat:S.cat, idea:"", sel:{}, extra:"", keepFace:true, lang:S.lang, variant:0});
+  loadState({cat:S.cat, idea:"", sel:{}, extra:"", keepFace:true, lang:S.lang, variant:0, ai:currentTool().id});
   $("idea").focus();
 });
 $("mCopy").addEventListener("click", ()=>$("copy").click());

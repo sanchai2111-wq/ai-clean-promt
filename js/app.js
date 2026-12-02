@@ -104,9 +104,25 @@ function highlight(s){
 
 function update(){
   const c = CATS[S.cat];
-  const text = build();
-  $("prompt").innerHTML = highlight(text);
+  // จัดพรอมต์ตามช่องกรอกของ AI ที่เลือกในขั้นที่ 1
+  const tool = currentTool();
+  const out = fieldsFor(tool);
+  const text = joinFields(out.fields);
+  S.out = out;
   $("prompt").dataset.raw = text;
+  $("prompt").innerHTML = out.fields.map((f,i)=>`<div class="fld${f.set?" set":""}${f.main?" main":""}">
+      <div class="fld-h"><span class="fld-n">${i+1}</span><b class="fld-label">${esc(f.label)}</b><span class="fld-sub">${esc(f.sub||"")}</span>
+      <button type="button" class="btn ${f.main?"":"ghost "}sm fld-copy" data-copy="${i}">คัดลอก${out.fields.length>1?"ช่องนี้":""}</button></div>
+      <pre class="fld-text${f.set?" short":""}" tabindex="0">${out.fields.length===1 ? highlight(f.text) : esc(f.text)}</pre></div>`).join("");
+  $("fmtNote").textContent = out.note || "";
+  $("fmtNote").hidden = !out.note;
+  $("rh").textContent = `พรอมต์สำหรับ ${tool.name}`;
+  $("copy").textContent = out.fields.length>1 ? "คัดลอกทั้งหมด" : "คัดลอกพรอมต์";
+  const mainText = out.fields[0].text;
+  const auto = tool.q && mainText.length < 6000;
+  $("openAi").href = auto ? tool.q + encodeURIComponent(mainText) : tool.url;
+  $("openAi").textContent = `เปิด ${tool.name} ↗`;
+  $("openAi").title = auto ? "เปิดพร้อมใส่พรอมต์ให้อัตโนมัติ" : "คัดลอกช่องแรกให้แล้วเปิดเว็บ นำไปวางได้เลย";
   renderPreview(text);
   saveDraft();
   syncFavBtn();
@@ -149,12 +165,26 @@ $("lang-th").addEventListener("click",()=>setLang("th"));
 $("lang-en").addEventListener("click",()=>setLang("en"));
 $("regen").addEventListener("click",()=>{ S.variant++; update(); flash("สลับรูปแบบแล้ว"); });
 function flash(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(flash._t); flash._t=setTimeout(()=>t.classList.remove("show"),1800); }
-$("copy").addEventListener("click",()=>{
-  const raw=$("prompt").dataset.raw;
-  const fallback=()=>{ const r=document.createRange(); r.selectNodeContents($("prompt")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); flash("เลือกข้อความแล้ว กด Ctrl+C เพื่อคัดลอก"); };
+// คัดลอกข้อความ ถ้าเบราว์เซอร์ไม่อนุญาต ให้เลือกข้อความไว้แทน
+function copyText(text, node, msg){
+  const fallback=()=>{ if(!node) return; const r=document.createRange(); r.selectNodeContents(node); const s=getSelection(); s.removeAllRanges(); s.addRange(r); flash("เลือกข้อความแล้ว กด Ctrl+C เพื่อคัดลอก"); };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(raw).then(()=>flash("คัดลอกแล้ว นำไปวางใน AI ได้เลย"), fallback);
+    navigator.clipboard.writeText(text).then(()=>flash(msg||"คัดลอกแล้ว นำไปวางใน AI ได้เลย"), fallback);
   } else fallback();
+}
+$("copy").addEventListener("click",()=>{
+  copyText($("prompt").dataset.raw, $("prompt"), S.out && S.out.fields.length>1 ? "คัดลอกทุกช่องแล้ว" : null);
+  addHistory();
+});
+$("prompt").addEventListener("click",e=>{
+  const b=e.target.closest("[data-copy]"); if(!b) return;
+  const f=S.out.fields[+b.dataset.copy];
+  copyText(f.text, b.closest(".fld").querySelector(".fld-text"), `คัดลอกช่อง ${f.label} แล้ว วางในช่องเดียวกันของ ${currentTool().name}`);
+  addHistory();
+});
+$("openAi").addEventListener("click",()=>{
+  const t=currentTool();
+  copyText(S.out.fields[0].text, null, `คัดลอกช่อง ${S.out.fields[0].label} แล้ว วางใน ${t.name} ได้เลย`);
   addHistory();
 });
 

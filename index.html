@@ -59,12 +59,22 @@
         <h2 id="catTitle"></h2>
         <p id="catDesc"></p>
         <ol class="flow" aria-label="ขั้นตอน">
-          <li><a href="#s1">บอกไอเดีย</a></li><li><a href="#s2">ปรับรายละเอียด</a></li><li><a href="#ph">ดูภาพจำลอง</a></li><li><a href="#rh">รับพรอมต์</a></li><li><a href="#aih">เปิดใช้กับ AI</a></li>
+          <li><a href="#aih">เลือก AI</a></li><li><a href="#s1">บอกไอเดีย</a></li><li><a href="#s2">ปรับรายละเอียด</a></li><li><a href="#ph">ดูภาพจำลอง</a></li><li><a href="#rh">คัดลอกตามช่อง</a></li>
         </ol>
       </section>
 
+      <section class="step ai-open" aria-labelledby="aih">
+        <div class="step-h"><span class="step-n">1</span><h3 id="aih">เลือก AI ที่จะใช้</h3><span class="hint" id="aiCount"></span></div>
+        <p class="ai-lead">เลือก AI ก่อน แล้วแอพจะจัดพรอมต์ให้ตรงกับช่องกรอกของ AI นั้น เช่น Prompt, Negative prompt, สัดส่วนภาพ หรือ Lyrics + Styles ของ Suno</p>
+        <div class="ai-grid" id="aiTools"></div>
+        <div><button type="button" class="btn link sm" id="aiMore" aria-controls="aiAll" aria-expanded="false">ดู AI ทั้งหมด</button></div>
+        <div class="ai-all" id="aiAll" hidden></div>
+        <p class="ai-note" id="aiNote" role="note" hidden></p>
+        <p class="ai-warn" role="note"><b>ก่อนใช้:</b> ทุกเครื่องมือต้อง<b>สมัครสมาชิกและเข้าสู่ระบบ</b>ก่อน แบบฟรีมักจำกัดจำนวนครั้งต่อวัน</p>
+      </section>
+
       <section class="step" aria-labelledby="s1">
-        <div class="step-h"><span class="step-n">1</span><h3 id="s1">บอกไอเดียของคุณ</h3><span class="hint" id="catName"></span></div>
+        <div class="step-h"><span class="step-n">2</span><h3 id="s1">บอกไอเดียของคุณ</h3><span class="hint" id="catName"></span></div>
         <textarea id="idea" placeholder="เช่น นำใบหน้าคนในรูปนี้เปลี่ยนเป็นใส่ชุดไทย" aria-label="ไอเดียของคุณ"></textarea>
         <div class="examples" id="examples"></div>
         <div class="drop" id="drop">
@@ -76,7 +86,7 @@
       </section>
 
       <section class="step" aria-labelledby="s2">
-        <div class="step-h"><span class="step-n">2</span><h3 id="s2">ปรับรายละเอียด</h3><span class="hint">ไม่บังคับ</span></div>
+        <div class="step-h"><span class="step-n">3</span><h3 id="s2">ปรับรายละเอียด</h3><span class="hint">ไม่บังคับ</span></div>
         <div class="opts" id="opts"></div>
         <div class="opt">
           <label class="label" for="extra">รายละเอียดเพิ่มเติม</label>
@@ -86,23 +96,25 @@
       </section>
 
       <section class="preview step-card" aria-labelledby="ph">
-        <div class="pv-top"><span class="step-n">3</span><h3 id="ph">ภาพจำลองผลลัพธ์</h3><span class="pv-mode">จำลองจากตัวเลือก</span></div>
+        <div class="pv-top"><span class="step-n">4</span><h3 id="ph">ภาพจำลองผลลัพธ์</h3><span class="pv-mode">จำลองจากตัวเลือก</span></div>
         <div class="pv-body" id="pvBody"></div>
         <div class="pv-foot"><span class="pv-note" id="pvNote"></span></div>
       </section>
 
       <section class="result" id="resultCard" aria-labelledby="rh">
         <div class="res-top">
-          <span class="step-n">4</span><h3 id="rh">พรอมต์ของคุณ</h3>
+          <span class="step-n">5</span><h3 id="rh">พรอมต์ของคุณ</h3>
           <span class="badge" id="typeBadge"></span>
           <div class="lang" role="group" aria-label="ภาษาของพรอมต์">
             <button type="button" id="lang-th" aria-pressed="true">ไทย</button>
             <button type="button" id="lang-en" aria-pressed="false">English</button>
           </div>
         </div>
-        <pre class="prompt" id="prompt" tabindex="0" aria-live="polite"></pre>
+        <p class="fmt-note" id="fmtNote" role="note" hidden></p>
+        <div class="fields" id="prompt" aria-live="polite"></div>
         <div class="res-actions">
-          <button class="btn" type="button" id="copy">คัดลอกพรอมต์</button>
+          <a class="btn" id="openAi" href="https://chatgpt.com/" target="_blank" rel="noopener">เปิด AI ↗</a>
+          <button class="btn ghost" type="button" id="copy">คัดลอกพรอมต์</button>
           <button class="btn ghost" type="button" id="fav" aria-pressed="false">☆ บันทึก</button>
           <button class="btn ghost" type="button" id="regen">สลับรูปแบบ</button>
           <button class="btn ghost" type="button" id="share" hidden>แชร์</button>
@@ -114,12 +126,6 @@
         </div>
       </section>
 
-      <section class="step ai-open" aria-labelledby="aih">
-        <div class="step-h"><span class="step-n">5</span><h3 id="aih">เปิดใช้กับ AI</h3><span class="hint" id="aiCount"></span></div>
-        <p class="ai-warn" role="note"><b>ก่อนใช้:</b> ทุกเครื่องมือต้อง<b>สมัครสมาชิกและเข้าสู่ระบบ</b>ก่อน แบบฟรีมักจำกัดจำนวนครั้งต่อวัน กดปุ่มแล้วแอพจะคัดลอกพรอมต์ให้ จากนั้นวางในช่องพิมพ์ของเครื่องมือนั้น</p>
-        <div class="ai-grid" id="aiTools"></div>
-        <p class="ai-foot">สถานะฟรีหรือเสียเงินอาจเปลี่ยนตามผู้ให้บริการ AI CLEAN ไม่ได้เป็นตัวแทนของบริการเหล่านี้</p>
-      </section>
     </div>
   </main>
 
@@ -141,11 +147,12 @@
   <section id="view-help" class="page-view prose" hidden>
     <h2>วิธีใช้งาน</h2>
     <ol class="howto">
+      <li><b>เลือก AI ที่จะใช้</b> ในขั้นที่ 1 แอพแนะนำ AI ที่เหมาะกับงานนั้นไว้ก่อน (กด "ดู AI ทั้งหมด" เพื่อเลือกตัวอื่น เช่น Muse, Midjourney, Sora) พรอมต์จะถูกจัดให้ตรงกับช่องกรอกของ AI ตัวนั้น</li>
       <li><b>เลือกประเภทงาน</b> จากเมนูด้านซ้าย (บนมือถือกด ☰ เปลี่ยนประเภทงาน) ด้านขวาจะแสดงเฉพาะขั้นตอนของงานนั้น</li>
       <li><b>พิมพ์ไอเดีย</b> ด้วยภาษาไทยธรรมดา หรือกดตัวอย่างใต้ช่องพิมพ์ ถ้าเป็นงานแต่งรูปให้แนบรูปเพื่อดูภาพจำลอง</li>
       <li><b>ปรับรายละเอียด</b> เช่น สไตล์ภาพ สัดส่วน น้ำเสียง ความยาว แล้วพิมพ์รายละเอียดเพิ่มเติมที่อยากได้</li>
       <li><b>ดูภาพจำลองผลลัพธ์</b> เพื่อเช็กสัดส่วน สไตล์ และโครงหัวข้อ ถ้ายังไม่ถูกใจให้ปรับตัวเลือกต่อ</li>
-      <li><b>คัดลอกพรอมต์</b> แล้วเลือกเครื่องมือในส่วน <b>เปิดใช้กับ AI</b> ซึ่งแนะนำ AI ที่เหมาะกับงานนั้น เช่น Suno สำหรับเพลง Google Flow สำหรับวิดีโอ (ต้องสมัครและเข้าสู่ระบบก่อน)</li>
+      <li><b>คัดลอกทีละช่อง</b> แต่ละช่องมีปุ่มคัดลอกของตัวเอง เช่น Prompt, Negative prompt, Aspect ratio หรือ Lyrics / Styles / Title ของ Suno แล้วกด <b>เปิด (ชื่อ AI) ↗</b> เพื่อไปวางในช่องเดียวกันของ AI นั้น (ต้องสมัครและเข้าสู่ระบบก่อน)</li>
     </ol>
     <h3>เคล็ดลับให้ได้ผลตรงใจ</h3>
     <ul>
@@ -163,7 +170,7 @@
     <p>AI CLEAN เป็นผู้ช่วยเขียนพรอมต์ภาษาไทย ช่วยเปลี่ยนไอเดียสั้น ๆ ให้เป็นพรอมต์ที่ครบถ้วน นำไปใช้กับ AI ได้ทันที ครอบคลุมงานเอกสาร งานภาพ ธุรกิจ เพลง คลิป สคริปต์ การเรียนการสอน คู่มือ และกิจวัตรประจำวัน</p>
     <dl class="facts">
       <dt>ผู้พัฒนา</dt><dd>นายสันชัย สังข์ทอง</dd>
-      <dt>เวอร์ชัน</dt><dd id="ver">1.3.0</dd>
+      <dt>เวอร์ชัน</dt><dd id="ver">1.4.0</dd>
       <dt>ความเป็นส่วนตัว</dt><dd>ข้อมูลทั้งหมด รวมถึงไฟล์ที่แนบ ประวัติ และรายการโปรด อยู่ในเครื่องของคุณเท่านั้น ไม่มีการส่งขึ้นเซิร์ฟเวอร์ ไฟล์ Word PowerPoint Excel ถูกอ่านในเบราว์เซอร์ของคุณเอง</dd>
       <dt>ใช้งานได้บน</dt><dd>คอมพิวเตอร์ แท็บเล็ต และสมาร์ทโฟน ติดตั้งเป็นแอพและใช้งานออฟไลน์ได้</dd>
     </dl>
@@ -184,6 +191,7 @@
 <script src="js/app.js"></script>
 <script src="js/files.js"></script>
 <script src="js/tools.js"></script>
+<script src="js/formats.js"></script>
 <script src="js/preview.js"></script>
 <script src="js/main.js"></script>
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
